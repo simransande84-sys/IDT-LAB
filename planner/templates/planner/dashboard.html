@@ -1,0 +1,40 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">My Designs</h2>
+        <p class="text-muted">Manage all your fabricated window and door calculations here.</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for design in designs %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-primary">{{ design.code }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ design.get_typology_display }}</h6>
+                <p class="card-text small mb-1">
+                    <strong>Dimensions:</strong> {{ design.width }}x{{ design.height }} mm<br>
+                    <strong>Finish:</strong> {{ design.get_finish_selection_display }}<br>
+                    <strong>Quantity:</strong> {{ design.quantity }}
+                </p>
+            </div>
+            <div class="card-footer bg-white border-0 d-flex justify-content-between pb-3 px-3">
+                <span class="text-secondary small">{{ design.created_at|date:"M d, Y" }}</span>
+                <a href="{% url 'design_result' design.pk %}" class="btn btn-sm btn-outline-primary">View Results</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col">
+        <div class="alert alert-info text-center py-5 shadow-sm border-0">
+            <h4>No designs found!</h4>
+            <p>You haven't created any window designs yet.</p>
+            <a href="{% url 'create_design' %}" class="btn btn-primary mt-2">Create Your First Design</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

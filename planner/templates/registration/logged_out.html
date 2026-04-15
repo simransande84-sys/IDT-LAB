@@ -1,0 +1,14 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 mt-5 text-center">
+        <div class="alert alert-success shadow-sm">
+            <h4 class="alert-heading">Logged Out Successfully</h4>
+            <p>You have been safely logged out of FabPlanner.</p>
+            <hr>
+            <a href="{% url 'login' %}" class="btn btn-primary mt-2">Log Back In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

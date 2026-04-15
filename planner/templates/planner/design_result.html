@@ -1,0 +1,113 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+{% if results.error %}
+<div class="alert alert-danger">{{ results.error }}</div>
+<a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Results: {{ results.design.code }}</h2>
+    <div>
+        <!-- PDF & Excel Download Actions -->
+        <a href="{% url 'download_pdf' results.design.pk %}" class="btn btn-outline-danger shadow-sm me-2">📄 Download PDF</a>
+        <a href="{% url 'download_excel' results.design.pk %}" class="btn btn-outline-success shadow-sm">📊 Download Excel</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Summary Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-primary text-white h-100 shadow border-0">
+            <div class="card-body">
+                <h5 class="card-title opacity-75">Unit Cost</h5>
+                <h2 class="fw-bold">${{ results.unit_total_cost }}</h2>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Quantity</span>
+                    <span class="fw-bold">{{ results.design.quantity }}</span>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <span class="fs-5">Grand Total</span>
+                    <span class="fs-5 fw-bold">${{ results.grand_total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Specifications Card -->
+    <div class="col-md-8 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-light fw-bold">Design Specifications</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6 mb-2"><strong>Typology:</strong> {{ results.design.get_typology_display }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Dimensions:</strong> {{ results.design.width }} mm x {{ results.design.height }} mm</div>
+                    <div class="col-sm-6 mb-2"><strong>Finish:</strong> {{ results.design.get_finish_selection_display }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Mesh:</strong> {{ results.design.mesh_option|yesno:"Yes,No" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Material Breakdown section -->
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-header bg-light fw-bold">Bill of Quantities / Material Breakdown</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Material Type</th>
+                        <th>Details</th>
+                        <th>Quantity / Length / Area</th>
+                        <th class="text-end">Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Profiles -->
+                    {% for profile in results.profiles %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ profile.type }}</span></td>
+                        <td>{{ profile.name }} (Cut: {{ profile.cut_width }}mm x2, {{ profile.cut_height }}mm x2)</td>
+                        <td>{{ profile.total_length_m }} m</td>
+                        <td class="text-end">${{ profile.cost }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="table-light">
+                        <td colspan="3" class="text-end opacity-75"><em>Profiles Subtotal</em></td>
+                        <td class="text-end fw-bold">${{ results.total_profile_cost }}</td>
+                    </tr>
+                    
+                    <!-- Glass -->
+                    <tr>
+                        <td><span class="badge bg-info text-dark">Glass</span></td>
+                        <td>{{ results.glass.type }}</td>
+                        <td>{{ results.glass.area_sqm }} sqm</td>
+                        <td class="text-end">${{ results.glass.cost }}</td>
+                    </tr>
+                    <tr class="table-light">
+                        <td colspan="3" class="text-end opacity-75"><em>Glass Subtotal</em></td>
+                        <td class="text-end fw-bold">${{ results.glass.cost }}</td>
+                    </tr>
+
+                    <!-- Hardware -->
+                    {% for hw in results.hardware %}
+                    <tr>
+                        <td><span class="badge bg-dark">{{ hw.type|title }}</span></td>
+                        <td>{{ hw.name }}</td>
+                        <td>{{ hw.quantity }} units</td>
+                        <td class="text-end">${{ hw.cost }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="table-light">
+                        <td colspan="3" class="text-end opacity-75"><em>Hardware Subtotal</em></td>
+                        <td class="text-end fw-bold">${{ results.total_hardware_cost }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
